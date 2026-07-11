@@ -37,12 +37,15 @@
 
 1. `actions/create-github-app-token` で GitHub App のインストールトークンを生成
 2. そのトークンを `GH_TOKEN` にセットして `gh` を認証
-3. `gh repo list --fork` でインストール先の全フォークを列挙
+3. `gh api installation/repositories` で App がインストールされている全リポジトリを列挙し、
+   その中からフォーク（`.fork == true`）だけを抽出
 4. `xargs -P8` で並列に `gh repo sync` を実行し親と同期
 
 ## 注意
 
-- GitHub App 認証では `gh api user` が App の bot アカウントを返すため、
-  ユーザー名での絞り込みは行わず、インストール先の全フォークを対象にします。
-  App をアカウント全体にインストールしていれば、すべてのフォークが同期されます。
-- 特定リポジトリのみにインストールした場合は、そのフォークだけが対象になります。
+- `gh repo list`（＝`GET /user/repos`）は GitHub App のインストールトークンでは
+  正しく動かないため、App 認証では `GET /installation/repositories` を使用しています。
+- 列挙されるのは「App がインストールされているリポジトリ」のみです。
+  すべてのフォークを同期したい場合は、App をアカウント全体
+  （**All repositories**）にインストールしてください。特定リポジトリのみに
+  インストールした場合は、そのフォークだけが対象になります。

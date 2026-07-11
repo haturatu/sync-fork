@@ -23,6 +23,6 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          gh repo list --fork --limit 1000 \
-            --json nameWithOwner --jq '.[].nameWithOwner' \
+          gh api installation/repositories --paginate \
+            --jq '.repositories[] | select(.fork) | .full_name' \
             | xargs -r -n1 -P8 gh repo sync
